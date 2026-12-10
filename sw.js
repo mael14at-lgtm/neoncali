@@ -1,5 +1,5 @@
 // Service worker : app utilisable hors ligne + clic sur une notification qui ouvre l'app.
-const CACHE = 'neoncali-v1';
+const CACHE = 'neoncali-v2';
 const ASSETS = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/store.js', 'js/config.js', 'js/data.js', 'js/charts.js', 'js/reminders.js',

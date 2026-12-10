@@ -90,15 +90,15 @@ function supabaseStore() {
       return userFrom(data.user);
     },
     async register({ name, email, password }) {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
-      if (error) throw new Error(error.message);
-      if (!data.session) throw new Error('Compte créé. Confirme ton email puis connecte-toi.');
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: location.origin + location.pathname } });
+      if (error) throw new Error(/registered|exists/i.test(error.message) ? 'Un compte existe déjà avec cet email.' : error.message);
+      if (!data.session) throw new Error('Compte créé ! Clique sur le lien reçu par email, puis connecte-toi.');
       await sb.from('profiles').upsert({ id: data.user.id, name, profile: null });
       return userFrom(data.user);
     },
     async login({ email, password }) {
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw new Error('Email ou mot de passe incorrect.');
+      if (error) throw new Error(/confirm/i.test(error.message) ? "Confirme d'abord ton email (regarde tes spams)." : 'Email ou mot de passe incorrect.');
       return userFrom(data.user);
     },
     async logout() { await sb.auth.signOut(); },
