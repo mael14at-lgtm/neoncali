@@ -439,7 +439,8 @@ app.addEventListener('click', async (e) => {
       return;
     }
     case 'delete':
-      if (!confirm('Supprimer cette séance ?')) return;
+      // Double appui pour confirmer (confirm() est bloqué dans certaines vues web).
+      if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Appuie encore pour supprimer'; return; }
       await store.deleteWorkout(S.user.id, d.id);
       S.draft = null; await loadWorkouts(); toast('Séance supprimée'); location.hash = '#/history'; return;
     case 'redoOnboarding': S.ob = { step: 0, data: structuredClone(S.user.profile) }; return viewOnboarding();
