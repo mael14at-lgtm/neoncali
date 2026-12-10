@@ -104,8 +104,9 @@ function supabaseStore() {
     async logout() { await sb.auth.signOut(); },
     async saveProfile(userId, profile) {
       const { data: { user } } = await sb.auth.getUser();
+      if (!user) throw new Error('Session expirée, reconnecte-toi.');
       const { error } = await sb.from('profiles').upsert({ id: userId, name: user.user_metadata?.name || '', profile });
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(/relation|does not exist|schema cache/i.test(error.message) ? "La base n'est pas prête : exécute schema.sql dans Supabase." : error.message);
       return userFrom(user);
     },
     async listWorkouts(userId) {

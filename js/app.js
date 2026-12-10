@@ -397,7 +397,9 @@ app.addEventListener('click', async (e) => {
     const dir = +t.dataset.obNav;
     if (dir > 0 && S.ob.step === OB_STEPS.length - 1) {
       const profile = { ...(S.user.profile || {}), ...S.ob.data };
-      S.user = await store.saveProfile(S.user.id, profile);
+      t.disabled = true; t.textContent = 'Enregistrement…';
+      try { S.user = await store.saveProfile(S.user.id, profile); }
+      catch (err) { toast('Erreur : ' + err.message); t.disabled = false; t.textContent = "C'est parti"; return; }
       S.ob = null;
       if (profile.reminder.enabled) askPermission();
       scheduleReminder();
@@ -508,6 +510,8 @@ const ICON = {
 };
 
 // ---------- Démarrage ----------
+// Toute erreur non gérée (réseau, base de données…) s'affiche au lieu d'échouer en silence.
+window.addEventListener('unhandledrejection', (e) => toast('Erreur : ' + (e.reason?.message || e.reason)));
 window.addEventListener('hashchange', () => { $('.sheet-wrap')?.remove(); render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user) { scheduleReminder(); render(); } });
 
