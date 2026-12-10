@@ -26,7 +26,7 @@ Puis ouvrir http://localhost:8000.
 - **En ligne (Supabase, offre gratuite)** : comptes partagés entre appareils.
   1. Créer un projet sur supabase.com.
   2. SQL Editor : coller et exécuter `supabase/schema.sql`.
-  3. Settings > API : copier l'URL du projet et la clé `anon` dans `js/config.js`.
+  3. Project Settings > API Keys : copier la Project URL et la clé `publishable` (ou `anon`) dans `js/config.js`. Ne jamais y mettre la clé `secret` / `service_role`.
 
 ## Structure
 - `index.html`, `css/styles.css` : interface (néon, formes 3D, verre).
