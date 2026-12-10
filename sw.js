@@ -1,5 +1,5 @@
 // Service worker : app utilisable hors ligne + clic sur une notification qui ouvre l'app.
-const CACHE = 'neoncali-v2';
+const CACHE = 'neoncali-v3';
 const ASSETS = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/store.js', 'js/config.js', 'js/data.js', 'js/charts.js', 'js/reminders.js',
@@ -18,7 +18,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // no-cache : on revalide toujours auprès du serveur pour récupérer les mises à jour tout de suite.
+    fetch(e.request.url, { cache: 'no-cache' })
       .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request).then((r) => r || caches.match('index.html')))
   );

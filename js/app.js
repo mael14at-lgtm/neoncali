@@ -512,7 +512,13 @@ window.addEventListener('hashchange', () => { $('.sheet-wrap')?.remove(); render
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user) { scheduleReminder(); render(); } });
 
 (async function boot() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // Quand une nouvelle version de l'app prend le relais, on recharge une fois pour l'utiliser.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+  }
   try {
     await store.init();
     S.user = await store.currentUser();
